@@ -1,4 +1,4 @@
-Date,Description,Debit,Credit,Balance
+Date,Description,Debit (INR),Credit (INR),Balance (INR)
 2025-10-01,"Oak Street rent",4800.00,,37200.00
 2025-10-03,"Toolstack software",420.00,,36780.00
 2025-10-06,"City Power utilities",610.00,,36170.00

@@ -26,16 +26,12 @@ type CashChartProps = {
 
 const PAD = { l: 56, r: 18, t: 22, b: 32 };
 
-function compactMoney(value: number): string {
-  const sign = value < 0 ? "-" : "";
-  const abs = Math.abs(value);
-  if (abs >= 1000) {
-    const thousands = abs / 1000;
-    const digits = thousands >= 10 ? 0 : 1;
-    return `${sign}$${thousands.toFixed(digits)}k`;
-  }
-  return `${sign}$${Math.round(abs)}`;
-}
+const compactRupees = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
 function niceStep(span: number): number {
   const rough = span / 4 || 1;
@@ -188,7 +184,7 @@ export function CashChart({ series, band, marker, ariaLabel, compact = false }: 
           <g key={tick}>
             <line x1={PAD.l} x2={width - PAD.r} y1={model.yOf(tick)} y2={model.yOf(tick)} className="grid" />
             <text x={PAD.l - 8} y={model.yOf(tick) + 4} className="tick" textAnchor="end">
-              {compactMoney(tick)}
+              {compactRupees.format(tick)}
             </text>
           </g>
         ))}

@@ -28,6 +28,8 @@ npm run dev
 
 Open http://localhost:3000.
 
+The demo and downloadable samples use Indian rupees (INR). For your own forecast, upload a bank CSV and an invoice CSV with amounts in rupees. Use dates in `YYYY-MM-DD` format. The app uses amounts as entered and does not convert currencies.
+
 ## Python prototype
 
 `app.py` is the original Streamlit dashboard. It uses the same books and the reference engine in `src/finsight`. Use a project virtual environment. Do not install these packages into the system interpreter.

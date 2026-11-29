@@ -58,7 +58,7 @@ function parseDate(raw: string): string | null {
 }
 
 function parseAmount(raw: string): number | null {
-  let value = raw.trim();
+  let value = raw.replace(/₹|\bINR(?=\s|[+-]?\d|$)|(?<=\d)INR\b/gi, "").trim();
   if (!value || value === "-" || value === "—") return null;
   let negative = false;
   if (value.endsWith("-")) {

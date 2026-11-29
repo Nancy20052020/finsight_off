@@ -12,16 +12,14 @@ export function roundTo(value: number, decimals = 0): number {
   return (sign * magnitude) / factor;
 }
 
-function grouped(value: number, decimals: number): string {
-  const fixed = Math.abs(roundTo(value, decimals)).toFixed(decimals);
-  const [whole, fraction] = fixed.split(".");
-  const withCommas = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return decimals > 0 ? `${withCommas}.${fraction}` : withCommas;
-}
+const rupees = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
 
 export function money(value: number): string {
-  const negative = roundTo(value, 0) < 0;
-  return `${negative ? "-" : ""}$${grouped(value, 0)}`;
+  return rupees.format(roundTo(value, 0) || 0);
 }
 
 export function signedMoney(value: number): string {
