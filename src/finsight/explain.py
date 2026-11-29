@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from finsight.forecast import ForecastResult, as_date
+from finsight.format import money
 
 
 def _scheduled(result: ForecastResult) -> pd.DataFrame:
@@ -80,16 +81,16 @@ def unusual_expenses(transactions: pd.DataFrame, as_of: date) -> list[str]:
             if recent_total <= mean * 1.5:
                 continue
             notes.append(
-                f"{category} spending over the last 30 days is ${recent_total:,.0f}, "
-                f"against a prior 30-day average of ${mean:,.0f} that did not vary."
+                f"{category} spending over the last 30 days is {money(recent_total)}, "
+                f"against a prior 30-day average of {money(mean)} that did not vary."
             )
             continue
         score = (recent_total - mean) / spread
         if score > 2:
             notes.append(
-                f"{category} spending over the last 30 days is ${recent_total:,.0f}, "
+                f"{category} spending over the last 30 days is {money(recent_total)}, "
                 f"which is {score:.1f} standard deviations above the prior 30-day average "
-                f"of ${mean:,.0f}."
+                f"of {money(mean)}."
             )
     return notes
 
@@ -120,7 +121,7 @@ def explain(result: ForecastResult, transactions: pd.DataFrame) -> dict:
         minimum = min(result.balance)
         bullets.append(
             f"The base path stays non-negative over {len(result.dates) - 1} days. "
-            f"The lowest projected balance is ${minimum:,.0f}."
+            f"The lowest projected balance is {money(minimum)}."
         )
     else:
         days_out = (result.shortfall_date - result.as_of).days
@@ -130,9 +131,9 @@ def explain(result: ForecastResult, transactions: pd.DataFrame) -> dict:
         )
     if cross is not None:
         bullets.append(
-            f"{cross['counterparty']} ({cross['category']}) of ${cross['amount']:,.0f} "
+            f"{cross['counterparty']} ({cross['category']}) of {money(cross['amount'])} "
             f"on {cross['date'].isoformat()} is the scheduled item that takes cash through zero, "
-            f"to ${cross['balance_after']:,.0f}."
+            f"to {money(cross['balance_after'])}."
         )
     bullets.extend(result.delay_notes)
     bullets.extend(unusual_expenses(transactions, result.as_of))

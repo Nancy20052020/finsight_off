@@ -11,19 +11,19 @@ import streamlit as st
 from finsight.evaluate import evaluate
 from finsight.explain import explain
 from finsight.forecast import as_date, daily_balance, forecast
+from finsight.format import money
 from finsight.generate import load_books
 from finsight.simulate import apply_scenario
 
 st.set_page_config(page_title="FinSight AI", layout="wide")
 
 
-def money(value: float) -> str:
-    return f"${value:,.0f}"
-
-
-def prose_money(value: float) -> str:
-    """Dollar amounts for Streamlit markdown, which treats $ as math."""
-    return f"USD {value:,.0f}"
+def format_cash_chart(figure: go.Figure) -> None:
+    figure.update_yaxes(title_text="Cash (INR)", tickprefix="₹")
+    for trace in figure.data:
+        if trace.hoverinfo != "skip":
+            trace.customdata = [money(value) for value in trace.y]
+            trace.hovertemplate = "%{x}<br>%{customdata}"
 
 
 @st.cache_data(show_spinner=False)
@@ -84,11 +84,11 @@ c7.metric(
 c8.metric("Paths below zero within 30 days", f"{base.shortfall_prob_30:.0%}")
 if invoiced > expenses and base.shortfall_date is not None:
     st.info(
-        f"Invoices over the last 90 days ({prose_money(invoiced)}) exceed expenses ({prose_money(expenses)}), "
+        f"Invoices over the last 90 days ({money(invoiced)}) exceed expenses ({money(expenses)}), "
         f"but the base cash path still crosses zero on {base.shortfall_date.isoformat()}."
     )
 for note in base.delay_notes:
-    st.warning(note.replace("$", "USD "))
+    st.warning(note)
 
 st.header("Forecast")
 chart_start = as_of - timedelta(days=90)
@@ -137,9 +137,9 @@ fig.update_layout(
     height=420,
     margin={"l": 20, "r": 20, "t": 20, "b": 20},
     legend={"orientation": "h", "y": 1.12},
-    yaxis_title="Cash",
     xaxis_title=None,
 )
+format_cash_chart(fig)
 st.plotly_chart(fig, use_container_width=True)
 st.caption(
     "The baseline extends the last 30 days of average daily net cash and ignores payroll, rent, and open invoices. "
@@ -166,7 +166,7 @@ with right:
         use_container_width=True,
     )
 for bullet in story["bullets"]:
-    st.write("• " + bullet.replace("$", "USD "))
+    st.write("• " + bullet)
 with st.expander("Assumptions"):
     for item in story["assumptions"]:
         st.write("• " + item)
@@ -228,10 +228,11 @@ compare.add_trace(go.Scatter(x=base.dates, y=base.balance, name="Base", line={"c
 compare.add_trace(go.Scatter(x=scenario.dates, y=scenario.balance, name="Scenario", line={"color": "#059669"}))
 compare.add_hline(y=0, line_color="#94a3b8", line_width=1)
 compare.update_layout(height=360, margin={"l": 20, "r": 20, "t": 20, "b": 20}, legend={"orientation": "h"})
+format_cash_chart(compare)
 st.plotly_chart(compare, use_container_width=True)
 scenario_story = explain(scenario, transactions)
 for bullet in scenario_story["bullets"]:
-    st.write("• " + bullet.replace("$", "USD "))
+    st.write("• " + bullet)
 
 st.header("Evaluation")
 st.write(
@@ -259,8 +260,8 @@ m4.metric(
 )
 if metrics["model_improves_mae"]:
     st.success(
-        f"On this holdout the schedule-aware forecast MAE is {prose_money(metrics['model_mae'])}, "
-        f"compared with {prose_money(metrics['baseline_mae'])} for the trailing average."
+        f"On this holdout the schedule-aware forecast MAE is {money(metrics['model_mae'])}, "
+        f"compared with {money(metrics['baseline_mae'])} for the trailing average."
     )
 else:
     st.warning("On this holdout the trailing-average baseline has the lower cash-balance error.")

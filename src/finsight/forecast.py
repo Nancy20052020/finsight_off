@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import Ridge
 
+from finsight.format import money
+
 SCHEDULED_CATEGORIES = ("rent", "payroll", "loan", "marketing")
 EXCLUDED_FROM_VARIABLE = SCHEDULED_CATEGORIES + ("client_payment", "opening")
 
@@ -273,7 +275,7 @@ def forecast(
             delay_notes.append(
                 f"{customer} invoices have historically cleared about {delay:.0f} days "
                 f"after the due date, with a spread of {spread:.0f} days. "
-                f"{invoice_id} for ${amount:,.0f} is large enough that this timing "
+                f"{invoice_id} for {money(amount)} is large enough that this timing "
                 "moves the cash forecast."
             )
 

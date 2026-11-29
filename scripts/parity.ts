@@ -227,10 +227,6 @@ function expenseCut(): void {
   close(cut.balance[cut.balance.length - 1], base.balance[base.balance.length - 1] + 1000, 0.02, "final cut");
 }
 
-function normalizeBullet(text: string): string {
-  return text.replaceAll("$-", "-$");
-}
-
 function demoAgainstPython(): void {
   const python = spawnSync(".venv/bin/python", ["scripts/golden.py"], {
     encoding: "utf8",
@@ -313,8 +309,8 @@ function demoAgainstPython(): void {
   assert(story.bullets.length === golden.bullets.length, `bullets ${story.bullets.length}`);
   story.bullets.forEach((bullet, index) => {
     assert(
-      bullet === normalizeBullet(golden.bullets[index]),
-      `bullet ${index}\n${bullet}\n${normalizeBullet(golden.bullets[index])}`,
+      bullet === golden.bullets[index],
+      `bullet ${index}\n${bullet}\n${golden.bullets[index]}`,
     );
   });
   for (const [label, amount] of Object.entries(golden.inflows)) {
