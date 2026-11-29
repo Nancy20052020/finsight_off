@@ -1,4 +1,4 @@
-[data-theme="dark"] {
+:root[data-theme="dark"] {
   --bg: #070b14;
   --bg-2: #0c1322;
   --card: #10192b;
